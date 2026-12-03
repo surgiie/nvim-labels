@@ -17,7 +17,9 @@ M.insert_char_shortcut = shortcuts.insert_char_shortcut
 ---Show hints in the current window and read keys until one is chosen.
 ---@return table|nil chosen target ({ row, col, stop }, 0-indexed, stop exclusive); nil if cancelled or none
 ---@return integer[]|nil cursor cursor at pick time, as nvim_win_get_cursor
-local function pick()
+---@return string|nil unmatched key that dismissed the hints without picking one
+---@param keys string|nil label alphabet override
+local function pick(keys)
   if active then
     return nil
   end
@@ -33,7 +35,7 @@ local function pick()
   end
 
   targets.sort_by_distance(list, cursor[1] - 1, cursor[2])
-  local label_list = label.generate(#list, config.options.keys)
+  local label_list = label.generate(#list, keys or config.options.keys)
   for i, t in ipairs(list) do
     t.label = label_list[i]
   end
@@ -47,7 +49,7 @@ local function pick()
   }
 
   active = true
-  local ok, chosen = pcall(function()
+  local ok, chosen, unmatched_key = pcall(function()
     view.render(state, "")
     return input.run(state.targets, function(prefix)
       view.render(state, prefix)
@@ -58,7 +60,7 @@ local function pick()
   active = false
   assert(ok, chosen)
 
-  return chosen, cursor
+  return chosen, cursor, unmatched_key
 end
 
 function M.jump()
@@ -73,9 +75,31 @@ function M.jump()
   vim.api.nvim_win_set_cursor(0, { chosen.row + 1, chosen.col })
 end
 
----Delete charwise between the cursor and a hinted word, including that word.
----To the right the range runs through the end of the word; to the left it
----runs from the word's start through the cursor character.
+---Keys reserved for moving the selection by hand while visual hints are up.
+local VISUAL_RESERVED_KEYS = "hjkl"
+
+---Visual-mode hints. From normal mode, starts a charwise selection first. Typing
+---a label moves the selection's moving end to that word's start, like `w` / `b`
+---in visual mode. Any key that is not part of a label (`h` `j` `k` `l` are
+---never labels) dismisses the hints and is replayed, so it works as usual.
+function M.visual()
+  if not vim.fn.mode():match("^[vV\22]") then
+    vim.cmd("normal! v")
+  end
+
+  local visual_keys = vim.fn.substitute(config.options.keys, "[" .. VISUAL_RESERVED_KEYS .. "]", "", "g")
+  local chosen, _, unmatched_key = pick(visual_keys)
+  if chosen then
+    vim.api.nvim_win_set_cursor(0, { chosen.row + 1, chosen.col })
+  elseif unmatched_key then
+    vim.api.nvim_feedkeys(unmatched_key, "t", false)
+  end
+end
+
+---Delete charwise from the cursor up to a hinted target, like `dw` / `db` with
+---the hint as the motion's destination: the range is exclusive, so the target's
+---first character survives going right and the cursor character survives
+---going left.
 ---Goes through visual mode + `d`, so it fills the unnamed register and is one
 ---undo step.
 function M.delete()
@@ -88,9 +112,9 @@ function M.delete()
   local target_is_before = chosen.row < cursor_row or (chosen.row == cursor_row and chosen.col < cursor_col)
   local start_row, start_col, end_row, end_col
   if target_is_before then
-    start_row, start_col, end_row, end_col = chosen.row, chosen.col, cursor_row, cursor_col + 1
+    start_row, start_col, end_row, end_col = chosen.row, chosen.col, cursor_row, cursor_col
   else
-    start_row, start_col, end_row, end_col = cursor_row, cursor_col, chosen.row, chosen.stop
+    start_row, start_col, end_row, end_col = cursor_row, cursor_col, chosen.row, chosen.col
   end
 
   if start_row == end_row and start_col == end_col then

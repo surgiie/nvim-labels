@@ -2,8 +2,9 @@ local M = {}
 
 local defaults = {
   keys = "fjdkslaghrueiwotnvbc",
-  pattern = "[%w_]+",
-  subwords = true, -- also target camelCase / snake_case / kebab-case parts
+  pattern = nil, -- nil: words exactly as Vim's `w` / `b` see them ('iskeyword', empty lines). A Lua pattern overrides this.
+  punctuation = true, -- runs of punctuation are targets too, like Vim's `word`
+  subwords = false, -- also target camelCase / snake_case / kebab-case parts (not Vim behaviour)
   dim = true,
   jumplist = true,
   exclude_cursor_word = true,

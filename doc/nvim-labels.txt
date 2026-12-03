@@ -19,6 +19,7 @@ On load the plugin maps:
 
     <leader>j    normal           |nvim-labels.jump()|
     <leader>d    normal           |nvim-labels.delete()|
+    <leader>v    normal           |nvim-labels.visual()|
     <C-\>        normal, insert   |nvim-labels.insert_char_shortcut()|
 
 Opt out or change a key with these variables, set BEFORE the plugin loads
@@ -29,6 +30,9 @@ Opt out or change a key with these variables, set BEFORE the plugin loads
 
     vim.g.labels_delete_key = "<leader>x"
         use a different key for delete()
+
+    vim.g.labels_visual_key = "<leader>s"
+        use a different key for visual()
 
     vim.g.labels_char_key = "<C-l>"
         use a different key for insert_char_shortcut()
@@ -53,15 +57,18 @@ Options and their defaults:
         Label alphabet, most-reachable keys first. Must have >= 2 characters.
         Shared by nvim-labels.jump() and nvim-labels.insert_char_shortcut().
 
-    pattern              string   "[%w_]+"
-        A Lua pattern (|luaref-patterns|, NOT a Vim regex) matched against
-        each visible line. Each match is a word chunk that `subwords` may
-        split further; every resulting start is a target. jump() only.
+    pattern              string   nil
+        nil: targets are exactly the stops of Vim's `w` / `b` ('iskeyword'
+        is honoured, empty lines count). A Lua pattern (|luaref-patterns|,
+        NOT a Vim regex) replaces that: each visible match is a word chunk
+        that `subwords` may split further.
 
-    subwords             boolean  true
+    punctuation          boolean  true
+        Runs of punctuation are targets too, like Vim's `word`.
+
+    subwords             boolean  false
         Also target sub-word parts: after "_" and "-", and at camelCase /
         PascalCase boundaries (like nvim-spider). false = plain word starts.
-        jump() only.
 
     dim                  boolean  true
         Dim the rest of the visible area while labels are shown (highlight
@@ -111,6 +118,19 @@ USAGE                                                    *nvim-labels-usage*
 require("nvim-labels").jump()
                 Show labels over every word and jump to the one picked.
 
+                                                             *:NvimLabelVisual*
+:NvimLabelVisual
+                Equivalent to `require("nvim-labels").visual()`. Default
+                mapping: <leader>v (vim.g.labels_visual_key).
+
+                                                     *nvim-labels.visual()*
+require("nvim-labels").visual()
+                Start a charwise visual selection (if not already visual) and
+                show labels. A label moves the selection's end to that word's
+                start, like `w` / `b`. Any key that is not part of a label
+                (h, j, k, l are never labels here) dismisses the hints and is
+                replayed so it behaves normally.
+
                                                              *:NvimLabelDelete*
 :NvimLabelDelete
                 Equivalent to `require("nvim-labels").delete()`.
@@ -118,10 +138,10 @@ require("nvim-labels").jump()
                                                      *nvim-labels.delete()*
 require("nvim-labels").delete()
                 Show labels like jump(), but delete charwise between the cursor
-                and the picked word instead of moving, including that word. To
-                the right the range runs through the end of the word; to the
-                left it runs from the word's start through the cursor
-                character. Spans lines, fills the unnamed register, one
+                and the picked word instead of moving. Like `dw` / `db`, the
+                range is exclusive: the picked word's first character is
+                kept going right, the cursor character is kept going left.
+                Spans lines, fills the unnamed register, one
                 undo step, not dot-repeatable.
 
                                                     *:NvimLabelCharShortcut*
