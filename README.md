@@ -50,7 +50,7 @@ Press `<leader>j` (or `:NvimLabelJump`):
 
 Press `<leader>d` (or `:NvimLabelDelete`). Same labels and keys as jump, but picking one deletes from the cursor to that word instead of moving:
 
-- Deletes the hinted word too. To the right the range runs through the end of that word; to the left it runs from the word's start up to, but not including, the character under the cursor.
+- Deletes the hinted word too. To the right the range runs through the end of that word; to the left it runs from the word's start through the character under the cursor.
 - With `subwords` on, "word" means the hinted part (`Bar` in `fooBar`), not the whole identifier.
 - Works across lines: a label above or below deletes everything in between and joins the remainder.
 - Goes through the unnamed register and is a single undo step. Not dot-repeatable.

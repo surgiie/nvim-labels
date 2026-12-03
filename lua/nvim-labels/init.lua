@@ -75,7 +75,7 @@ end
 
 ---Delete charwise between the cursor and a hinted word, including that word.
 ---To the right the range runs through the end of the word; to the left it
----runs from the word's start up to, not including, the cursor character.
+---runs from the word's start through the cursor character.
 ---Goes through visual mode + `d`, so it fills the unnamed register and is one
 ---undo step.
 function M.delete()
@@ -88,7 +88,7 @@ function M.delete()
   local target_is_before = chosen.row < cursor_row or (chosen.row == cursor_row and chosen.col < cursor_col)
   local start_row, start_col, end_row, end_col
   if target_is_before then
-    start_row, start_col, end_row, end_col = chosen.row, chosen.col, cursor_row, cursor_col
+    start_row, start_col, end_row, end_col = chosen.row, chosen.col, cursor_row, cursor_col + 1
   else
     start_row, start_col, end_row, end_col = cursor_row, cursor_col, chosen.row, chosen.stop
   end

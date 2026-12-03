@@ -130,15 +130,15 @@ do
   check("delete right fills the unnamed register", register == "alpha beta", register)
 
   result, register = delete_to({ "alpha beta gamma" }, { 1, 11 }, 0, 6)
-  check("delete left on same line keeps the cursor char", vim.deep_equal(result, { "alpha gamma" }), vim.inspect(result))
-  check("delete left fills the unnamed register", register == "beta ", register)
+  check("delete left on same line includes the cursor char", vim.deep_equal(result, { "alpha amma" }), vim.inspect(result))
+  check("delete left fills the unnamed register", register == "beta g", register)
 
   result = delete_to({ "alpha beta", "gamma delta" }, { 1, 6 }, 1, 6)
   check("delete to a hint on the line below includes it", vim.deep_equal(result, { "alpha " }), vim.inspect(result))
 
   result, register = delete_to({ "alpha beta", "gamma delta" }, { 2, 6 }, 0, 6)
-  check("delete to a hint on the line above", vim.deep_equal(result, { "alpha delta" }), vim.inspect(result))
-  check("multi-line delete register holds the span", register == "beta\ngamma ", vim.inspect(register))
+  check("delete to a hint on the line above", vim.deep_equal(result, { "alpha elta" }), vim.inspect(result))
+  check("multi-line delete register holds the span", register == "beta\ngamma d", vim.inspect(register))
 
   result = delete_to({ "alpha beta", "gamma delta" }, { 1, 6 }, 1, 0)
   check("hint at column 0 below removes the line break and the word", vim.deep_equal(result, { "alpha  delta" }), vim.inspect(result))

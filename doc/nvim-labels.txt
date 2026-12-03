@@ -120,8 +120,8 @@ require("nvim-labels").delete()
                 Show labels like jump(), but delete charwise between the cursor
                 and the picked word instead of moving, including that word. To
                 the right the range runs through the end of the word; to the
-                left it runs from the word's start up to, not including, the
-                cursor character. Spans lines, fills the unnamed register, one
+                left it runs from the word's start through the cursor
+                character. Spans lines, fills the unnamed register, one
                 undo step, not dot-repeatable.
 
                                                     *:NvimLabelCharShortcut*
